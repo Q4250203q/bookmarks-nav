@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网址大全 · 书签导航</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f8f9fb;
+      --bg-card: #ffffff;
+      --bg-hover: #f0f4f8;
+      --bg-header: rgba(255,255,255,0.85);
+      --text: #1a1d21;
+      --text-muted: #6b7280;
+      --text-light: #9ca3af;
+      --border: #e8eaed;
+      --accent: #4f6df5;
+      --accent-light: rgba(79,109,245,0.08);
+      --accent-glow: rgba(79,109,245,0.15);
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-hover: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1117;
+      --bg-card: #1a1d27;
+      --bg-hover: #232733;
+      --bg-header: rgba(26,29,39,0.85);
+      --text: #e8eaed;
+      --text-muted: #9ca3af;
+      --text-light: #6b7280;
+      --border: #2d3139;
+      --accent: #6b8afe;
+      --accent-light: rgba(107,138,254,0.12);
+      --accent-glow: rgba(107,138,254,0.2);
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-hover: 0 4px 12px rgba(0,0,0,0.4);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background var(--transition), color var(--transition);
+      min-height: 100vh;
+    }
+
+    /* ━━ Header ━━ */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 14px 24px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 20px;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px; font-weight: 800;
+    }
+    .search-bar {
+      flex: 1; max-width: 480px;
+      position: relative;
+    }
+    .search-bar input {
+      width: 100%;
+      padding: 10px 16px 10px 40px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      transition: all var(--transition);
+    }
+    .search-bar input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .search-bar .search-icon {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+    .theme-toggle {
+      width: 38px; height: 38px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition);
+      flex-shrink: 0;
+    }
+    .theme-toggle:hover { background: var(--bg-hover); }
+
+    /* ━━ Nav Categories ━━ */
+    .nav-bar {
+      max-width: 1200px; margin: 0 auto;
+      padding: 16px 24px 0;
+      display: flex; gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-chip {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .nav-chip:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+    .nav-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ━━ Main Content ━━ */
+    .main {
+      max-width: 1200px; margin: 0 auto;
+      padding: 24px 24px 80px;
+    }
+
+    .section {
+      margin-bottom: 40px;
+      scroll-margin-top: 80px;
+    }
+    .section-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 18px; font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .section-title .icon {
+      width: 28px; height: 28px;
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .section-title .count {
+      font-size: 12px; font-weight: 500;
+      color: var(--text-light);
+      background: var(--bg-card);
+      padding: 2px 8px; border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    /* ━━ Card Grid ━━ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .card:hover::before { transform: scaleX(1); }
+
+    .card-favicon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .card-info {
+      flex: 1; min-width: 0;
+    }
+    .card-name {
+      font-size: 14px; font-weight: 600;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ━━ Color variants for favicons ━━ */
+    .c-ai { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .c-dev { background: linear-gradient(135deg, #4f6df5, #2940d3); }
+    .c-prod { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .c-news { background: linear-gradient(135deg, #ff6b6b, #ee5a52); }
+    .c-design { background: linear-gradient(135deg, #fa709a, #fee140); }
+    .c-social { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .c-learn { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+    .c-cloud { background: linear-gradient(135deg, #ff9a56, #ff6a88); }
+    .c-cn { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+    .c-media { background: linear-gradient(135deg, #30cfd0, #330867); }
+    .c-tool { background: linear-gradient(135deg, #6c5ce7, #a368ff); }
+
+    /* ━━ Hero ━━ */
+    .hero {
+      text-align: center;
+      padding: 60px 24px 40px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ━━ No results ━━ */
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      display: none;
+    }
+    .no-results.show { display: block; }
+    .no-results .emoji { font-size: 48px; margin-bottom: 12px; }
+    .no-results .text { font-size: 16px; }
+
+    /* ━━ Footer ━━ */
+    .footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    /* ━━ Responsive ━━ */
+    @media (max-width: 640px) {
+      .header-inner { flex-wrap: wrap; }
+      .search-bar { order: 3; width: 100%; max-width: none; flex: none; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .nav-bar { padding: 12px 16px 0; }
+      .main { padding: 16px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ━━ Header ━━ -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">N</div>
+        <span>Nav</span>
+      </a>
+      <div class="search-bar">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input type="text" id="search" placeholder="搜索网站名称或关键词…" autocomplete="off">
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="切换主题">
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>
+        </svg>
+        <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+        </svg>
+      </button>
+    </div>
+    <nav class="nav-bar" id="navBar">
+      <button class="nav-chip active" data-cat="all">全部</button>
+      <button class="nav-chip" data-cat="ai">AI 工具</button>
+      <button class="nav-chip" data-cat="dev">开发工具</button>
+      <button class="nav-chip" data-cat="prod">效率工具</button>
+      <button class="nav-chip" data-cat="news">科技新闻</button>
+      <button class="nav-chip" data-cat="design">设计资源</button>
+      <button class="nav-chip" data-cat="social">社交社区</button>
+      <button class="nav-chip" data-cat="learn">学习平台</button>
+      <button class="nav-chip" data-cat="cloud">云计算</button>
+      <button class="nav-chip" data-cat="cn">中文站点</button>
+      <button class="nav-chip" data-cat="media">影音娱乐</button>
+    </nav>
+  </header>
+
+  <!-- ━━ Hero ━━ -->
+  <section class="hero">
+    <h1>网址大全 · 书签导航</h1>
+    <p>精选 100+ 优质网站，涵盖 AI、开发、设计、效率、学习等领域。一键搜索，快速直达。</p>
+  </section>
+
+  <!-- ━━ Main ━━ -->
+  <main class="main" id="main">
+    <!-- Sections will be rendered by JS -->
+    <div id="content"></div>
+    <div class="no-results" id="noResults">
+      <div class="emoji">🔍</div>
+      <div class="text">没有找到相关网站，试试其他关键词？</div>
+    </div>
+  </main>
+
+  <!-- ━━ Footer ━━ -->
+  <footer class="footer">
+    <p>书签导航 · 共 <span id="totalCount">0</span> 个站点 · 数据来源于联网搜索</p>
+  </footer>
+
+  <script>
+    // ━━ Bookmarks Data ━━
+    const bookmarks = [
+      // AI Tools
+      { name: "ChatGPT", url: "https://chat.openai.com", desc: "OpenAI 旗下 AI 对话助手", cat: "ai", icon: "C" },
+      { name: "Claude", url: "https://claude.ai", desc: "Anthropic 出品的 AI 助手", cat: "ai", icon: "Cl" },
+      { name: "Gemini", url: "https://gemini.google.com", desc: "Google DeepMind AI 对话工具", cat: "ai", icon: "G" },
+      { name: "Perplexity", url: "https://www.perplexity.ai", desc: "AI 驱动的智能搜索引擎", cat: "ai", icon: "P" },
+      { name: "Midjourney", url: "https://www.midjourney.com", desc: "AI 图像生成艺术平台", cat: "ai", icon: "M" },
+      { name: "Stable Diffusion", url: "https://stability.ai", desc: "开源 AI 图像生成模型", cat: "ai", icon: "S" },
+      { name: "Hugging Face", url: "https://huggingface.co", desc: "AI 模型社区与开源平台", cat: "ai", icon: "H" },
+      { name: "Cursor", url: "https://cursor.sh", desc: "AI 代码编辑器", cat: "ai", icon: "Cu" },
+      { name: "Poe", url: "https://poe.com", desc: "多模型 AI 聊天聚合平台", cat: "ai", icon: "Po" },
+      { name: "通义千问", url: "https://tongyi.aliyun.com", desc: "阿里巴巴大语言模型", cat: "ai", icon: "通" },
+      { name: "文心一言", url: "https://yiyan.baidu.com", desc: "百度 AI 对话助手", cat: "ai", icon: "文" },
+      { name: "Kimi", url: "https://kimi.moonshot.cn", desc: "月之暗面 AI 长文本助手", cat: "ai", icon: "K" },
+      { name: "DeepSeek", url: "https://www.deepseek.com", desc: "深度求索开源大模型", cat: "ai", icon: "D" },
+      { name: "可灵 AI", url: "https://klingai.kuaishou.com", desc: "快手 AI 视频生成平台", cat: "ai", icon: "可" },
+
+      // Developer Tools
+      { name: "GitHub", url: "https://github.com", desc: "全球最大代码托管平台", cat: "dev", icon: "Gh" },
+      { name: "Stack Overflow", url: "https://stackoverflow.com", desc: "开发者问答社区", cat: "dev", icon: "S" },
+      { name: "MDN Web Docs", url: "https://developer.mozilla.org", desc: "Web 开发权威文档", cat: "dev", icon: "M" },
+      { name: "npm", url: "https://www.npmjs.com", desc: "Node.js 包管理仓库", cat: "dev", icon: "n" },
+      { name: "VS Code", url: "https://code.visualstudio.com", desc: "微软开源代码编辑器", cat: "dev", icon: "VS" },
+      { name: "GitLab", url: "https://gitlab.com", desc: "DevOps 一体化平台", cat: "dev", icon: "Gl" },
+      { name: "Bitbucket", url: "https://bitbucket.org", desc: "Atlassian 代码托管平台", cat: "dev", icon: "B" },
+      { name: "CodePen", url: "https://codepen.io", desc: "前端代码在线编辑分享", cat: "dev", icon: "Cp" },
+      { name: "CodeSandbox", url: "https://codesandbox.io", desc: "在线 IDE 与项目模板", cat: "dev", icon: "Cs" },
+      { name: "Replit", url: "https://replit.com", desc: "云端协作开发环境", cat: "dev", icon: "R" },
+      { name: "DevDocs", url: "https://devdocs.io", desc: "离线 API 文档聚合", cat: "dev", icon: "Dd" },
+      { name: "Regex101", url: "https://regex101.com", desc: "正则表达式在线测试", cat: "dev", icon: "Re" },
+      { name: "Can I Use", url: "https://caniuse.com", desc: "浏览器兼容性查询", cat: "dev", icon: "Ca" },
+      { name: "Vercel", url: "https://vercel.com", desc: "前端部署与托管平台", cat: "dev", icon: "V" },
+
+      // Productivity
+      { name: "Notion", url: "https://www.notion.so", desc: "一体化笔记与协作空间", cat: "prod", icon: "N" },
+      { name: "Figma", url: "https://www.figma.com", desc: "协作式界面设计工具", cat: "prod", icon: "F" },
+      { name: "Slack", url: "https://slack.com", desc: "团队即时通讯协作", cat: "prod", icon: "Sl" },
+      { name: "Trello", url: "https://trello.com", desc: "看板式任务管理工具", cat: "prod", icon: "Tr" },
+      { name: "Linear", url: "https://linear.app", desc: "现代化项目管理工具", cat: "prod", icon: "Li" },
+      { name: "Obsidian", url: "https://obsidian.md", desc: "本地优先知识管理", cat: "prod", icon: "Ob" },
+      { name: "Todoist", url: "https://todoist.com", desc: "简洁高效的待办事项", cat: "prod", icon: "Td" },
+      { name: "Google Workspace", url: "https://workspace.google.com", desc: "Google 办公套件", cat: "prod", icon: "Gw" },
+      { name: "Microsoft 365", url: "https://www.microsoft365.com", desc: "微软办公云服务", cat: "prod", icon: "M365" },
+      { name: "Zoom", url: "https://zoom.us", desc: "视频会议与协作", cat: "prod", icon: "Z" },
+      { name: "Lark 飞书", url: "https://www.larksuite.com", desc: "字节跳动企业协作平台", cat: "prod", icon: "飞" },
+
+      // News & Media
+      { name: "Hacker News", url: "https://news.ycombinator.com", desc: "YC 科技社区新闻", cat: "news", icon: "H" },
+      { name: "TechCrunch", url: "https://techcrunch.com", desc: "科技创业新闻媒体", cat: "news", icon: "Tc" },
+      { name: "The Verge", url: "https://www.theverge.com", desc: "科技文化新闻媒体", cat: "news", icon: "Tv" },
+      { name: "VentureBeat", url: "https://venturebeat.com", desc: "科技与 AI 行业新闻", cat: "news", icon: "Vb" },
+      { name: "MIT Technology Review", url: "https://www.technologyreview.com", desc: "MIT 科技评论", cat: "news", icon: "MIT" },
+      { name: "Ars Technica", url: "https://arstechnica.com", desc: "深度科技报道", cat: "news", icon: "Ar" },
+      { name: "Wired", url: "https://www.wired.com", desc: "科技与文化杂志", cat: "news", icon: "W" },
+      { name: "The Information", url: "https://www.theinformation.com", desc: "深度科技商业报道", cat: "news", icon: "Ti" },
+      { name: "36氪", url: "https://36kr.com", desc: "中国科技创业媒体", cat: "news", icon: "36" },
+      { name: "极客公园", url: "https://www.geekpark.net", desc: "中国科技媒体", cat: "news", icon: "极" },
+      { name: "机器之心", url: "https://www.jiqizhixin.com", desc: "AI 专业媒体", cat: "news", icon: "机" },
+      { name: "量子位", url: "https://www.qbitai.com", desc: "AI 前沿资讯", cat: "news", icon: "量" },
+
+      // Design
+      { name: "Dribbble", url: "https://dribbble.com", desc: "设计师作品展示社区", cat: "design", icon: "Dr" },
+      { name: "Behance", url: "https://www.behance.net", desc: "Adobe 创意作品平台", cat: "design", icon: "Be" },
+      { name: "Unsplash", url: "https://unsplash.com", desc: "免费高清图片素材", cat: "design", icon: "Un" },
+      { name: "Pexels", url: "https://www.pexels.com", desc: "免费图片视频素材", cat: "design", icon: "Px" },
+      { name: "Google Fonts", url: "https://fonts.google.com", desc: "Google 开源字体库", cat: "design", icon: "Gf" },
+      { name: "Awwwards", url: "https://www.awwwards.com", desc: "网页设计灵感与评奖", cat: "design", icon: "Aw" },
+      { name: "Coolors", url: "https://coolors.co", desc: "配色方案生成工具", cat: "design", icon: "Co" },
+      { name: "Figma Community", url: "https://www.figma.com/community", desc: "Figma 设计资源社区", cat: "design", icon: "Fc" },
+      { name: "Iconfont", url: "https://www.iconfont.cn", desc: "阿里矢量图标库", cat: "design", icon: "If" },
+      { name: "Lucide", url: "https://lucide.dev", desc: "开源图标库", cat: "design", icon: "Lu" },
+      { name: "Heroicons", url: "https://heroicons.com", desc: "Tailwind CSS 图标", cat: "design", icon: "Hi" },
+      { name: "Freepik", url: "https://www.freepik.com", desc: "设计素材资源平台", cat: "design", icon: "Fp" },
+
+      // Social
+      { name: "X (Twitter)", url: "https://x.com", desc: "全球社交媒体平台", cat: "social", icon: "X" },
+      { name: "Reddit", url: "https://www.reddit.com", desc: "兴趣社区论坛", cat: "social", icon: "R" },
+      { name: "Discord", url: "https://discord.com", desc: "社区即时通讯平台", cat: "social", icon: "Dc" },
+      { name: "Telegram", url: "https://web.telegram.org", desc: "加密即时通讯", cat: "social", icon: "Tg" },
+      { name: "LinkedIn", url: "https://www.linkedin.com", desc: "职业社交网络", cat: "social", icon: "Ln" },
+      { name: "Mastodon", url: "https://mastodon.social", desc: "去中心化社交网络", cat: "social", icon: "Ma" },
+      { name: "Threads", url: "https://www.threads.net", desc: "Meta 文字社交平台", cat: "social", icon: "Th" },
+      { name: "Bluesky", url: "https://bsky.app", desc: "去中心化社交平台", cat: "social", icon: "Bs" },
+
+      // Learning
+      { name: "YouTube", url: "https://www.youtube.com", desc: "全球最大视频学习平台", cat: "learn", icon: "Yt" },
+      { name: "Coursera", url: "https://www.coursera.org", desc: "名校在线课程平台", cat: "learn", icon: "Cou" },
+      { name: "edX", url: "https://www.edx.org", desc: "哈佛 MIT 在线课程", cat: "learn", icon: "eX" },
+      { name: "Udemy", url: "https://www.udemy.com", desc: "实用技能课程平台", cat: "learn", icon: "Ud" },
+      { name: "Khan Academy", url: "https://www.khanacademy.org", desc: "免费教育课程平台", cat: "learn", icon: "Kh" },
+      { name: "freeCodeCamp", url: "https://www.freecodecamp.org", desc: "免费编程学习社区", cat: "learn", icon: "fCc" },
+      { name: "LeetCode", url: "https://leetcode.com", desc: "算法面试刷题平台", cat: "learn", icon: "Lt" },
+      { name: "GitHub Learning Lab", url: "https://lab.github.com", desc: "GitHub 官方学习实验室", cat: "learn", icon: "GLL" },
+      { name: "W3Schools", url: "https://www.w3schools.com", desc: "Web 开发入门教程", cat: "learn", icon: "W3" },
+      { name: "菜鸟教程", url: "https://www.runoob.com", desc: "中文编程教程网站", cat: "learn", icon: "菜" },
+      { name: "MDN Learn", url: "https://developer.mozilla.org/learn", desc: "Mozilla Web 学习", cat: "learn", icon: "ML" },
+
+      // Cloud & DevOps
+      { name: "AWS", url: "https://aws.amazon.com", desc: "亚马逊云服务平台", cat: "cloud", icon: "AW" },
+      { name: "Google Cloud", url: "https://cloud.google.com", desc: "谷歌云计算平台", cat: "cloud", icon: "GC" },
+      { name: "Microsoft Azure", url: "https://azure.microsoft.com", desc: "微软云服务平台", cat: "cloud", icon: "Az" },
+      { name: "Cloudflare", url: "https://www.cloudflare.com", desc: "CDN 与安全防护", cat: "cloud", icon: "Cf" },
+      { name: "Docker", url: "https://www.docker.com", desc: "容器化开发部署", cat: "cloud", icon: "Dk" },
+      { name: "Kubernetes", url: "https://kubernetes.io", desc: "容器编排平台", cat: "cloud", icon: "K8" },
+      { name: "Netlify", url: "https://www.netlify.com", desc: "静态网站托管部署", cat: "cloud", icon: "Nl" },
+      { name: "Railway", url: "https://railway.app", desc: "全栈应用部署平台", cat: "cloud", icon: "Rw" },
+      { name: "Supabase", url: "https://supabase.com", desc: "开源 Firebase 替代方案", cat: "cloud", icon: "Su" },
+      { name: "阿里云", url: "https://www.aliyun.com", desc: "中国云 computing 服务", cat: "cloud", icon: "阿里" },
+      { name: "腾讯云", url: "https://cloud.tencent.com", desc: "腾讯云计算服务", cat: "cloud", icon: "腾讯" },
+
+      // Chinese Sites
+      { name: "百度", url: "https://www.baidu.com", desc: "中国最大搜索引擎", cat: "cn", icon: "百" },
+      { name: "知乎", url: "https://www.zhihu.com", desc: "中文知识问答社区", cat: "cn", icon: "知" },
+      { name: "哔哩哔哩", url: "https://www.bilibili.com", desc: "年轻人视频社区", cat: "cn", icon: "B" },
+      { name: "微博", url: "https://weibo.com", desc: "中文社交媒体平台", cat: "cn", icon: "微" },
+      { name: "豆瓣", url: "https://www.douban.com", desc: "文艺生活社区", cat: "cn", icon: "豆" },
+      { name: "掘金", url: "https://juejin.cn", desc: "中文技术社区", cat: "cn", icon: "掘" },
+      { name: "CSDN", url: "https://www.csdn.net", desc: "中文开发者社区", cat: "cn", icon: "CS" },
+      { name: "简书", url: "https://www.jianshu.com", desc: "中文创作社区", cat: "cn", icon: "简" },
+      { name: "小红书", url: "https://www.xiaohongshu.com", desc: "生活方式分享平台", cat: "cn", icon: "红" },
+      { name: "微信网页版", url: "https://wx.qq.com", desc: "微信网页登录", cat: "cn", icon: "微" },
+      { name: "淘宝", url: "https://www.taobao.com", desc: "中国最大电商平台", cat: "cn", icon: "淘" },
+      { name: "京东", url: "https://www.jd.com", desc: "自营电商平台", cat: "cn", icon: "京" },
+
+      // Media & Entertainment
+      { name: "Spotify", url: "https://open.spotify.com", desc: "全球音乐流媒体", cat: "media", icon: "Sp" },
+      { name: "Netflix", url: "https://www.netflix.com", desc: "流媒体影视平台", cat: "media", icon: "Nf" },
+      { name: "Twitch", url: "https://www.twitch.tv", desc: "游戏直播平台", cat: "media", icon: "Tw" },
+      { name: "Vimeo", url: "https://vimeo.com", desc: "高质量视频托管", cat: "media", icon: "Vm" },
+      { name: "Apple Music", url: "https://music.apple.com", desc: "苹果音乐流媒体", cat: "media", icon: "Am" },
+      { name: "网易云音乐", url: "https://music.163.com", desc: "中文音乐社区", cat: "media", icon: "网" },
+      { name: "爱奇艺", url: "https://www.iqiyi.com", desc: "中文视频流媒体", cat: "media", icon: "爱" },
+      { name: "优酷", url: "https://www.youku.com", desc: "阿里巴巴视频平台", cat: "media", icon: "优" },
+    ];
+
+    // ━━ Category Meta ━━
+    const categories = {
+      ai:      { label: "AI 工具",   icon: "🤖", color: "c-ai" },
+      dev:     { label: "开发工具",   icon: "💻", color: "c-dev" },
+      prod:    { label: "效率工具",   icon: "⚡", color: "c-prod" },
+      news:    { label: "科技新闻",   icon: "📰", color: "c-news" },
+      design:  { label: "设计资源",   icon: "🎨", color: "c-design" },
+      social:  { label: "社交社区",   icon: "💬", color: "c-social" },
+      learn:   { label: "学习平台",   icon: "📚", color: "c-learn" },
+      cloud:   { label: "云计算",     icon: "☁️", color: "c-cloud" },
+      cn:      { label: "中文站点",   icon: "🇨🇳", color: "c-cn" },
+      media:   { label: "影音娱乐",   icon: "🎬", color: "c-media" },
+    };
+
+    // ━━ Render ━━
+    const content = document.getElementById('content');
+    const noResults = document.getElementById('noResults');
+    const totalCount = document.getElementById('totalCount');
+    let currentCat = 'all';
+    let currentSearch = '';
+
+    function render() {
+      let filtered = bookmarks;
+
+      if (currentCat !== 'all') {
+        filtered = filtered.filter(b => b.cat === currentCat);
+      }
+      if (currentSearch) {
+        const q = currentSearch.toLowerCase();
+        filtered = filtered.filter(b =>
+          b.name.toLowerCase().includes(q) ||
+          b.desc.toLowerCase().includes(q)
+        );
+      }
+
+      totalCount.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        content.innerHTML = '';
+        noResults.classList.add('show');
+        return;
+      }
+      noResults.classList.remove('show');
+
+      // Group by category
+      const grouped = {};
+      filtered.forEach(b => {
+        if (!grouped[b.cat]) grouped[b.cat] = [];
+        grouped[b.cat].push(b);
+      });
+
+      let html = '';
+      const catOrder = Object.keys(categories);
+      catOrder.forEach(cat => {
+        if (!grouped[cat]) return;
+        const meta = categories[cat];
+        html += `<section class="section" id="cat-${cat}">`;
+        html += `<div class="section-title">`;
+        html += `<div class="icon ${meta.color}" style="color:#fff;font-size:14px">${meta.icon}</div>`;
+        html += `<span>${meta.label}</span>`;
+        html += `<span class="count">${grouped[cat].length}</span>`;
+        html += `</div>`;
+        html += `<div class="grid">`;
+        grouped[cat].forEach(b => {
+          html += `<a href="${b.url}" target="_blank" rel="noopener" class="card">`;
+          html += `<div class="card-favicon ${categories[b.cat].color}">${b.icon}</div>`;
+          html += `<div class="card-info">`;
+          html += `<div class="card-name">${b.name}</div>`;
+          html += `<div class="card-desc">${b.desc}</div>`;
+          html += `</div></a>`;
+        });
+        html += `</div></section>`;
+      });
+
+      content.innerHTML = html;
+    }
+
+    // ━━ Search ━━
+    document.getElementById('search').addEventListener('input', (e) => {
+      currentSearch = e.target.value.trim();
+      render();
+    });
+
+    // ━━ Category Filter ━━
+    document.querySelectorAll('.nav-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.nav-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentCat = chip.dataset.cat;
+        render();
+      });
+    });
+
+    // ━━ Theme Toggle ━━
+    const themeToggle = document.getElementById('themeToggle');
+    const iconSun = document.getElementById('iconSun');
+    const iconMoon = document.getElementById('iconMoon');
+
+    function setTheme(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      iconSun.style.display = dark ? 'block' : 'none';
+      iconMoon.style.display = dark ? 'none' : 'block';
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      setTheme(!isDark);
+    });
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') setTheme(true);
+
+    // ━━ Init ━━
+    render();
+  </script>
+
+</body>
+</html>
